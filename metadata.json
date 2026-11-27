@@ -1,6 +1,6 @@
 {
-  "name": "NotifyVoice AI",
-  "description": "Smart notification announcer and translator that reads incoming notifications aloud in English with Gemini AI summaries and voice alerts, working seamlessly across mobile and desktop.",
+  "name": "Bluetooth Remote Pro",
+  "description": "Advanced Bluetooth remote controller app to connect devices, control remote keyboard input, toggle screen ON/OFF, and adjust brightness seamlessly.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }
