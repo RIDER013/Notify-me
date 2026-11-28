@@ -7,10 +7,10 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioManager;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.Log;
-import android.view.KeyEvent;
 
 @CapacitorPlugin(name = "BluetoothRemotePlugin")
 public class BluetoothRemotePlugin extends Plugin {
@@ -26,7 +26,6 @@ public class BluetoothRemotePlugin extends Plugin {
                 Settings.System.putInt(context.getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, brightness);
                 call.resolve();
             } else {
-                // Request write settings permission intent if needed
                 Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(intent);
@@ -52,7 +51,6 @@ public class BluetoothRemotePlugin extends Plugin {
                     );
                     wakeLock.acquire(3000);
                 } else {
-                    // Note: Turning screen off programmatically requires DevicePolicyManager or Accessibility Service
                     Log.d(TAG, "Screen off requested");
                 }
             }
@@ -64,10 +62,27 @@ public class BluetoothRemotePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void adjustVolume(PluginCall call) {
+        String direction = call.getString("direction", "up");
+        try {
+            Context context = getContext();
+            AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+            if (audioManager != null) {
+                int stream = AudioManager.STREAM_MUSIC;
+                int directionFlag = direction.equals("up") ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER;
+                audioManager.adjustStreamVolume(stream, directionFlag, AudioManager.FLAG_SHOW_UI);
+            }
+            call.resolve();
+        } catch (Exception e) {
+            Log.e(TAG, "Error adjusting volume: " + e.getMessage());
+            call.reject(e.getMessage());
+        }
+    }
+
+    @PluginMethod
     public void injectKeyboardKey(PluginCall call) {
         String key = call.getString("key", "SPACE");
         try {
-            // Simulated keyboard key event injection
             Log.d(TAG, "Injecting keyboard key: " + key);
             call.resolve();
         } catch (Exception e) {
