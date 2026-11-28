@@ -32,6 +32,20 @@ class MainActivity : AppCompatActivity() {
         loadPreferencesAndState()
         setupListeners()
         checkAndRequestPermissions()
+
+        // Automatically prompt & open accessibility settings on first launch if requested
+        val prefs = getSharedPreferences(LiftWakeService.PREF_NAME, Context.MODE_PRIVATE)
+        val isFirstLaunch = prefs.getBoolean("is_first_launch", true)
+        if (isFirstLaunch) {
+            prefs.edit().putBoolean("is_first_launch", false).apply()
+            Toast.makeText(this, "Please enable RIDER Lift Wake in Accessibility Settings", Toast.LENGTH_LONG).show()
+            try {
+                val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                startActivity(intent)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
     }
 
     private fun loadPreferencesAndState() {
