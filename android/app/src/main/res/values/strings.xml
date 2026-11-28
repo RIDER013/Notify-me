@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">RIDER Lift Wake</string>
     <string name="title_activity_main">RIDER Lift Wake</string>
+    <string name="accessibility_service_description">RIDER Lift Wake monitors motion sensors in the background to automatically wake the screen when you pick up your phone.</string>
 </resources>

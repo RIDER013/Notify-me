@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 
 export default function App() {
-  const [isOn, setIsOn] = useState<boolean>(true);
+  const [isOn, setIsOn] = useState<boolean>(false); // Default OFF on fresh install
 
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col items-center justify-between p-6 selection:bg-cyan-500 selection:text-white">

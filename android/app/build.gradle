@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "com.notifyvoice.ai.app"
+    namespace = "com.rider.liftwake"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.notifyvoice.ai.app"
+        applicationId "com.rider.liftwake"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

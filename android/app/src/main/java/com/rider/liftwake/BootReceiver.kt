@@ -9,7 +9,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_QUICKBOOT_POWERON) {
             val prefs = context.getSharedPreferences(LiftWakeService.PREF_NAME, Context.MODE_PRIVATE)
-            val isEnabled = prefs.getBoolean(LiftWakeService.PREF_ENABLED, true)
+            val isEnabled = prefs.getBoolean(LiftWakeService.PREF_ENABLED, false)
 
             if (isEnabled) {
                 val serviceIntent = Intent(context, LiftWakeService::class.java)

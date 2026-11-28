@@ -124,19 +124,18 @@ class LiftWakeService : Service(), SensorEventListener {
         }
 
         val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        val isEnabled = prefs.getBoolean(PREF_ENABLED, true)
+        val isEnabled = prefs.getBoolean(PREF_ENABLED, false) // Default to false
         if (!isEnabled) return
 
         val sensitivity = prefs.getString(PREF_SENSITIVITY, "medium") ?: "medium"
         val threshold = when (sensitivity) {
-            "low" -> 16.0f     // Requires stronger lift movement
-            "medium" -> 12.5f  // Balanced pickup detection
-            "high" -> 9.5f     // Sensitive pickup detection
-            else -> 12.5f
+            "low" -> 15.0f
+            "medium" -> 11.5f
+            "high" -> 8.5f
+            else -> 11.5f
         }
 
         val currentTime = System.currentTimeMillis()
-        // Rate limit checks to every 80ms
         if (currentTime - lastCheckTime < 80) return
         lastCheckTime = currentTime
 
@@ -145,7 +144,6 @@ class LiftWakeService : Service(), SensorEventListener {
             val y = event.values[1]
             val z = event.values[2]
 
-            // Calculate delta acceleration from gravity/previous reading
             val deltaX = abs(x - lastAccX)
             val deltaY = abs(y - lastAccY)
             val deltaZ = abs(z - lastAccZ)
@@ -156,24 +154,7 @@ class LiftWakeService : Service(), SensorEventListener {
 
             val totalMovement = sqrt((deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ).toDouble()).toFloat()
 
-            // Detect pickup tilt/lift motion (upward acceleration change combined with orientation shift)
             if (totalMovement > threshold) {
-                triggerScreenWake()
-            }
-        } else if (event.sensor.type == Sensor.TYPE_GYROSCOPE) {
-            val rx = event.values[0]
-            val ry = event.values[1]
-            val rz = event.values[2]
-
-            val rotationMagnitude = sqrt((rx * rx + ry * ry + rz * rz).toDouble()).toFloat()
-            val gyroThreshold = when (sensitivity) {
-                "low" -> 3.5f
-                "medium" -> 2.5f
-                "high" -> 1.5f
-                else -> 2.5f
-            }
-
-            if (rotationMagnitude > gyroThreshold && !powerManager.isInteractive) {
                 triggerScreenWake()
             }
         }
@@ -182,16 +163,14 @@ class LiftWakeService : Service(), SensorEventListener {
     private fun triggerScreenWake() {
         try {
             if (wakeLock?.isHeld == false) {
-                wakeLock?.acquire(3000L) // Acquire wake lock for 3 seconds to wake screen
+                wakeLock?.acquire(3000L)
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
-        // Not required
-    }
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     override fun onDestroy() {
         super.onDestroy()
