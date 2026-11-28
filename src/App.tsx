@@ -4,9 +4,16 @@
  */
 
 import React, { useState } from 'react';
+import { Settings, ShieldCheck, Power } from 'lucide-react';
 
 export default function App() {
-  const [isOn, setIsOn] = useState<boolean>(false); // Default OFF on fresh install
+  const [isOn, setIsOn] = useState<boolean>(false);
+  const [accessibilityEnabled, setAccessibilityEnabled] = useState<boolean>(false);
+
+  const handleOpenAccessibility = () => {
+    alert("In the Android app, this opens phone Accessibility Settings so you can enable 'RIDER Lift Wake'.");
+    setAccessibilityEnabled(true);
+  };
 
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col items-center justify-between p-6 selection:bg-cyan-500 selection:text-white">
@@ -22,12 +29,15 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Center: Small Sleek Toggle Switch */}
-      <main className="w-full max-w-sm flex-1 flex flex-col items-center justify-center py-8">
-        <div className="flex items-center gap-4 bg-slate-50 border border-slate-200 px-6 py-4 rounded-2xl shadow-sm">
-          <span className="text-xs font-bold text-slate-700">
-            {isOn ? 'Lift Wake Active' : 'Lift Wake Off'}
-          </span>
+      {/* Main Center: Toggle Switch & Accessibility Button */}
+      <main className="w-full max-w-sm flex-1 flex flex-col items-center justify-center py-6 space-y-4">
+        
+        {/* Toggle Switch Card */}
+        <div className="w-full flex items-center justify-between bg-slate-50 border border-slate-200 px-5 py-4 rounded-2xl shadow-sm">
+          <div>
+            <h3 className="text-xs font-bold text-slate-800">Lift Wake Service</h3>
+            <p className="text-[11px] text-slate-500">Master toggle switch</p>
+          </div>
           <button
             onClick={() => setIsOn(!isOn)}
             className={`w-12 h-7 rounded-full transition-colors relative p-1 cursor-pointer shadow-inner ${
@@ -40,15 +50,29 @@ export default function App() {
           </button>
         </div>
 
-        <p className="mt-4 text-[11px] text-slate-400 font-medium">
-          {isOn ? 'Sensors active in background' : 'Service paused'}
-        </p>
+        {/* Accessibility Button */}
+        <div className="w-full space-y-2">
+          <button
+            onClick={handleOpenAccessibility}
+            className="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <Settings className="w-4 h-4 text-cyan-400" />
+            <span>1-Tap Open Accessibility Settings</span>
+          </button>
+
+          <p className="text-[11px] text-slate-400 text-center px-2 leading-relaxed">
+            {accessibilityEnabled 
+              ? '✓ Accessibility Service connected & active.' 
+              : 'Required: Enable \'RIDER Lift Wake\' in Accessibility Settings so the app can run in background and wake screen.'}
+          </p>
+        </div>
+
       </main>
 
       {/* Footer Status */}
       <footer className="w-full max-w-sm text-center pb-4">
         <p className="text-[10px] text-slate-400 font-medium">
-          RIDER Lift Wake • Android Native Kotlin
+          RIDER Lift Wake • Native Android & Accessibility Service
         </p>
       </footer>
 

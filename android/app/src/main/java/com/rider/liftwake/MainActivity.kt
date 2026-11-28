@@ -4,11 +4,11 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
-import android.os.PowerManager
+import android.provider.Settings
+import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var switchEnable: SwitchCompat
+    private lateinit var btnOpenAccessibility: Button
     private lateinit var sensorManager: SensorManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,6 +26,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         switchEnable = findViewById(R.id.switchEnable)
+        btnOpenAccessibility = findViewById(R.id.btnOpenAccessibility)
         sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
 
         loadPreferencesAndState()
@@ -34,7 +36,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadPreferencesAndState() {
         val prefs = getSharedPreferences(LiftWakeService.PREF_NAME, Context.MODE_PRIVATE)
-        val isEnabled = prefs.getBoolean(LiftWakeService.PREF_ENABLED, false) // Default to false
+        val isEnabled = prefs.getBoolean(LiftWakeService.PREF_ENABLED, false)
         switchEnable.isChecked = isEnabled
     }
 
@@ -48,7 +50,7 @@ class MainActivity : AppCompatActivity() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     startForegroundService(serviceIntent)
                 } else {
-                    contextStartService(serviceIntent)
+                    startService(serviceIntent)
                 }
                 Toast.makeText(this, "RIDER Lift Wake Enabled", Toast.LENGTH_SHORT).show()
             } else {
@@ -57,10 +59,16 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "RIDER Lift Wake Disabled", Toast.LENGTH_SHORT).show()
             }
         }
-    }
 
-    private fun contextStartService(intent: Intent) {
-        startService(intent)
+        btnOpenAccessibility.setOnClickListener {
+            try {
+                val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                startActivity(intent)
+                Toast.makeText(this, "Find 'RIDER Lift Wake' and Turn ON", Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Toast.makeText(this, "Unable to open Accessibility settings", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun checkAndRequestPermissions() {
