@@ -46,7 +46,8 @@ jobs:
           fi
           if [ -d "/tmp/android_main_backup" ]; then
             cp -r /tmp/android_main_backup/* android/app/src/main/
-            rm -rf android/app/src/main/java/com/notifyvoice
+            rm -rf android/app/src/main/java/com/notifyvoic          rm -f android/app/src/main/res/values/themes.xml
+            e
           fi
           npx cap sync android
 
