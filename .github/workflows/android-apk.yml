@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -33,13 +33,20 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platforms;android-34 build-tools;34.0.0 platform-tools'
+          packages: 'platforms;android-34 build-tools;34.0.0'
 
       - name: Sync Capacitor Android
         run: |
+          if [ -d "android/app/src/main" ]; then
+            cp -r android/app/src/main /tmp/android_main_backup
+          fi
           if [ ! -f "android/gradlew" ]; then
             rm -rf android
             npx cap add android
+          fi
+          if [ -d "/tmp/android_main_backup" ]; then
+            cp -r /tmp/android_main_backup/* android/app/src/main/
+            rm -rf android/app/src/main/java/com/notifyvoice
           fi
           npx cap sync android
 
@@ -56,5 +63,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
+          name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
