@@ -13,14 +13,12 @@ class MainActivity : BridgeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        checkAccessibilityOnFirstOpen()
     }
 
-    private fun checkAccessibilityOnFirstOpen() {
-        val prefs = getSharedPreferences("LiftWakePrefs", Context.MODE_PRIVATE)
-        val isFirstLaunch = prefs.getBoolean("is_first_launch", true)
-        if (isFirstLaunch) {
-            prefs.edit().putBoolean("is_first_launch", false).apply()
+    override fun onResume() {
+        super.onResume()
+        if (!isAccessibilityServiceEnabled()) {
+            Toast.makeText(this, "Please enable LiftWake Accessibility Service", Toast.LENGTH_LONG).show()
             try {
                 val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                 startActivity(intent)
@@ -28,5 +26,13 @@ class MainActivity : BridgeActivity() {
                 e.printStackTrace()
             }
         }
+    }
+
+    private fun isAccessibilityServiceEnabled(): Boolean {
+        val enabledServices = Settings.Secure.getString(
+            contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ) ?: return false
+        return enabledServices.contains(packageName)
     }
 }
