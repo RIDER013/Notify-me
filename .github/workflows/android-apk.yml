@@ -35,7 +35,7 @@ jobs:
         with:
           packages: 'platforms;android-34 build-tools;34.0.0'
 
-      - name: Sync Capacitor Android and Restore Native Kotlin Files
+      - name: Setup Capacitor Android and Restore Native Kotlin Files
         run: |
           mkdir -p /tmp/kotlin_backup
           if [ -d "android/app/src/main/java/com/rider/liftwake" ]; then
@@ -48,11 +48,12 @@ jobs:
             cp android/app/src/main/AndroidManifest.xml /tmp/kotlin_backup/
           fi
 
-          if [ ! -f "android/gradlew" ]; then
-            npx cap add android
-          fi
+          # Clean and re-add android platform cleanly
+          rm -rf android
+          npx cap add android
           npx cap sync android
 
+          # Restore custom Kotlin files, res, and Manifest
           if [ -d "/tmp/kotlin_backup/liftwake" ]; then
             mkdir -p android/app/src/main/java/com/rider/liftwake
             cp -r /tmp/kotlin_backup/liftwake/* android/app/src/main/java/com/rider/liftwake/
@@ -63,6 +64,8 @@ jobs:
           if [ -f "/tmp/kotlin_backup/AndroidManifest.xml" ]; then
             cp /tmp/kotlin_backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           fi
+
+          npx cap sync android
 
       - name: Configure Gradle Java Home
         run: |
