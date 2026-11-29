@@ -1,139 +1,108 @@
 package com.rider.liftwake
 
 import android.accessibilityservice.AccessibilityService
-import android.view.accessibility.AccessibilityEvent
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.PowerManager
+import android.view.accessibility.AccessibilityEvent
+import android.widget.Toast
 import kotlin.math.abs
-import kotlin.math.sqrt
 
 class LiftWakeAccessibilityService : AccessibilityService(), SensorEventListener {
 
     private lateinit var sensorManager: SensorManager
     private var accelerometer: Sensor? = null
-    private var gyroscope: Sensor? = null
-    private lateinit var powerManager: PowerManager
+    private var powerManager: PowerManager? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
-    private var lastCheckTime: Long = 0L
-    private var lastAccX = 0f
-    private var lastAccY = 0f
-    private var lastAccZ = 0f
+    private var lastX = 0f
+    private var lastY = 0f
+    private var lastZ = 0f
+    private var lastUpdate: Long = 0
 
-    companion object {
-        var instance: LiftWakeAccessibilityService? = null
-            private set
+    override fun onCreate() {
+        super.onCreate()
+        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
-        instance = this
-        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-        gyroscope = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
-        powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-
-        val wakeLockFlags = PowerManager.FULL_WAKE_LOCK or
-                PowerManager.ACQUIRE_CAUSES_WAKEUP or
-                PowerManager.ON_AFTER_RELEASE
-
-        wakeLock = powerManager.newWakeLock(wakeLockFlags, "RiderLiftWake:AccessibilityWakeLock")
-
-        registerSensors()
-    }
-
-    private fun registerSensors() {
         accelerometer?.let {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
         }
-        gyroscope?.let {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
-        }
+        val prefs = getSharedPreferences("LiftWakePrefs", Context.MODE_PRIVATE)
+        val sensitivity = prefs.getString("sensitivity", "medium")
+        Toast.makeText(this, "LiftWake Service Started ($sensitivity)", Toast.LENGTH_SHORT).show()
     }
 
-    private fun unregisterSensors() {
-        try {
-            sensorManager.unregisterListener(this)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+    }
+
+    override fun onInterrupt() {
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
-        if (event == null) return
+        if (event?.sensor?.type == Sensor.TYPE_ACCELEROMETER) {
+            val prefs = getSharedPreferences("LiftWakePrefs", Context.MODE_PRIVATE)
+            val isEnabled = prefs.getBoolean("is_enabled", true)
+            if (!isEnabled) return
 
-        // Only process when screen is OFF
-        if (powerManager.isInteractive) {
-            return
-        }
+            val sensitivityStr = prefs.getString("sensitivity", "medium") ?: "medium"
+            val threshold = when (sensitivityStr.lowercase()) {
+                "low" -> 15.0f
+                "high" -> 5.0f
+                else -> 10.0f
+            }
 
-        val prefs = getSharedPreferences(LiftWakeService.PREF_NAME, Context.MODE_PRIVATE)
-        val isEnabled = prefs.getBoolean(LiftWakeService.PREF_ENABLED, false)
-        if (!isEnabled) return
-
-        val sensitivity = prefs.getString(LiftWakeService.PREF_SENSITIVITY, "medium") ?: "medium"
-        val threshold = when (sensitivity) {
-            "low" -> 14.0f
-            "medium" -> 10.5f
-            "high" -> 7.5f
-            else -> 10.5f
-        }
-
-        val currentTime = System.currentTimeMillis()
-        if (currentTime - lastCheckTime < 70) return
-        lastCheckTime = currentTime
-
-        if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) {
             val x = event.values[0]
             val y = event.values[1]
             val z = event.values[2]
 
-            val deltaX = abs(x - lastAccX)
-            val deltaY = abs(y - lastAccY)
-            val deltaZ = abs(z - lastAccZ)
+            val curTime = System.currentTimeMillis()
+            if ((curTime - lastUpdate) > 100) {
+                val diffTime = (curTime - lastUpdate)
+                lastUpdate = curTime
 
-            lastAccX = x
-            lastAccY = y
-            lastAccZ = z
+                val speed = abs(x + y + z - lastX - lastY - lastZ) / diffTime * 10000
 
-            val totalMovement = sqrt((deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ).toDouble()).toFloat()
+                if (speed > threshold) {
+                    wakeUpScreen()
+                }
 
-            if (totalMovement > threshold) {
-                triggerScreenWake()
+                lastX = x
+                lastY = y
+                lastZ = z
             }
         }
     }
 
-    private fun triggerScreenWake() {
-        try {
-            if (wakeLock?.isHeld == false) {
-                wakeLock?.acquire(3000L)
+    private fun wakeUpScreen() {
+        powerManager?.let {
+            if (!it.isInteractive) {
+                wakeLock = it.newWakeLock(
+                    PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                    "LiftWake:WakeLock"
+                )
+                wakeLock?.acquire(3000)
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Not required
-    }
-
-    override fun onInterrupt() {
-        unregisterSensors()
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        instance = null
-        unregisterSensors()
-        if (wakeLock?.isHeld == true) {
-            wakeLock?.release()
+        sensorManager.unregisterListener(this)
+        wakeLock?.let {
+            if (it.isHeld) {
+                it.release()
+            }
         }
     }
 }
