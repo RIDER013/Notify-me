@@ -4,25 +4,17 @@
  */
 
 import React, { useState } from 'react';
-import { ShieldCheck, Power, Zap } from 'lucide-react';
+import { Settings, BatteryCharging, Power } from 'lucide-react';
 
 export default function App() {
   const [isOn, setIsOn] = useState<boolean>(false);
-  const [permissionGranted, setPermissionGranted] = useState<boolean>(false);
 
-  const handleToggle = (nextState: boolean) => {
-    if (nextState && !permissionGranted) {
-      // Simulate requesting accessibility & battery permissions upon toggle ON
-      const confirmAcc = window.confirm("RIDER Lift Wake requires Accessibility & Battery Exemption permissions to wake the screen when picking up your phone. Open Settings now?");
-      if (confirmAcc) {
-        setPermissionGranted(true);
-        setIsOn(true);
-      } else {
-        setIsOn(false);
-      }
-    } else {
-      setIsOn(nextState);
-    }
+  const handleOpenAutostart = () => {
+    alert("Opening phone Battery / Autostart Settings...");
+  };
+
+  const handleOpenAccessibility = () => {
+    alert("Opening phone Accessibility Settings...");
   };
 
   return (
@@ -39,18 +31,17 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Center: Clean Toggle Switch */}
-      <main className="w-full max-w-sm flex-1 flex flex-col items-center justify-center py-6 space-y-4">
+      {/* Main Center: Master Toggle & 2 Direct Permission Buttons */}
+      <main className="w-full max-w-sm flex-1 flex flex-col items-center justify-center py-6 space-y-6">
         
-        <div className="w-full flex items-center justify-between bg-slate-50 border border-slate-200 px-6 py-5 rounded-2xl shadow-sm">
+        {/* Master Switch Card */}
+        <div className="w-full flex items-center justify-between bg-slate-50 border border-slate-200 px-5 py-4 rounded-2xl shadow-sm">
           <div>
-            <h3 className="text-sm font-bold text-slate-800">Lift Wake Service</h3>
-            <p className="text-[11px] text-slate-500">
-              {isOn ? 'Active (Permissions granted)' : 'Toggle ON to setup permissions'}
-            </p>
+            <h3 className="text-xs font-bold text-slate-800">Lift Wake Master Switch</h3>
+            <p className="text-[11px] text-slate-500">Enable or disable service</p>
           </div>
           <button
-            onClick={() => handleToggle(!isOn)}
+            onClick={() => setIsOn(!isOn)}
             className={`w-12 h-7 rounded-full transition-colors relative p-1 cursor-pointer shadow-inner ${
               isOn ? 'bg-slate-900' : 'bg-slate-300'
             }`}
@@ -61,9 +52,26 @@ export default function App() {
           </button>
         </div>
 
-        <p className="text-[11px] text-slate-400 text-center px-4 leading-relaxed">
-          Turning the toggle ON will automatically verify and request Accessibility &amp; Battery Exemption permissions.
-        </p>
+        {/* 2 Direct Permission Buttons */}
+        <div className="w-full space-y-3">
+          <p className="text-xs font-bold text-slate-700">Required Permissions &amp; Settings:</p>
+          
+          <button
+            onClick={handleOpenAutostart}
+            className="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <BatteryCharging className="w-4 h-4 text-amber-400" />
+            <span>1. Enable Autostart / Battery</span>
+          </button>
+
+          <button
+            onClick={handleOpenAccessibility}
+            className="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <Settings className="w-4 h-4 text-cyan-400" />
+            <span>2. Enable Accessibility Service</span>
+          </button>
+        </div>
 
       </main>
 
