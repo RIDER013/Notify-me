@@ -33,7 +33,7 @@ public class MainActivity extends BridgeActivity {
         }
         if (enabled == 1) {
             String settingValue = Settings.Secure.getString(getContentResolver(),
-Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
             if (settingValue != null) {
                 TextUtils.SimpleStringSplitter splitter = new TextUtils.SimpleStringSplitter(':');
                 splitter.setString(settingValue);
