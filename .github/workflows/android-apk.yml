@@ -35,19 +35,34 @@ jobs:
         with:
           packages: 'platforms;android-34 build-tools;34.0.0'
 
-      - name: Sync Capacitor Android
+      - name: Sync Capacitor Android and Restore Native Kotlin Files
         run: |
-          if [ -d "android/app/src/main" ]; then
-            cp -r android/app/src/main /tmp/android_main_backup
+          mkdir -p /tmp/kotlin_backup
+          if [ -d "android/app/src/main/java/com/rider/liftwake" ]; then
+            cp -r android/app/src/main/java/com/rider/liftwake /tmp/kotlin_backup/
           fi
+          if [ -d "android/app/src/main/res" ]; then
+            cp -r android/app/src/main/res /tmp/kotlin_backup/
+          fi
+          if [ -f "android/app/src/main/AndroidManifest.xml" ]; then
+            cp android/app/src/main/AndroidManifest.xml /tmp/kotlin_backup/
+          fi
+
           if [ ! -f "android/gradlew" ]; then
-            rm -rf android
             npx cap add android
           fi
-          if [ -d "/tmp/android_main_backup" ]; then
-            cp -r /tmp/android_main_backup/* android/app/src/main/
-          fi
           npx cap sync android
+
+          if [ -d "/tmp/kotlin_backup/liftwake" ]; then
+            mkdir -p android/app/src/main/java/com/rider/liftwake
+            cp -r /tmp/kotlin_backup/liftwake/* android/app/src/main/java/com/rider/liftwake/
+          fi
+          if [ -d "/tmp/kotlin_backup/res" ]; then
+            cp -r /tmp/kotlin_backup/res/* android/app/src/main/res/
+          fi
+          if [ -f "/tmp/kotlin_backup/AndroidManifest.xml" ]; then
+            cp /tmp/kotlin_backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          fi
 
       - name: Configure Gradle Java Home
         run: |
