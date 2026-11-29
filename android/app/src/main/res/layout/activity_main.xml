@@ -11,7 +11,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="36dp"
+        android:layout_marginTop="48dp"
         android:text="RIDER"
         android:textColor="#94A3B8"
         android:textSize="12sp"
@@ -21,7 +21,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:text="Lift Wake"
         android:textColor="#0F172A"
         android:textSize="26sp"
@@ -30,96 +30,55 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:gravity="center"
         android:text="Automatic screen wake on physical pickup gesture.\nReduces power button wear."
         android:textColor="#64748B"
         android:textSize="13sp"
         android:lineSpacingMultiplier="1.2" />
 
-    <!-- Center Toggle Switch Container -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:background="#F8FAFC"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="16dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:elevation="1dp">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Lift Wake Master Switch"
-                android:textColor="#1E293B"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Enable or disable service"
-                android:textColor="#64748B"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/switchEnable"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-    </LinearLayout>
-
-    <!-- Bottom Permission Buttons Container -->
+    <!-- Center Direct Setting Buttons Container -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingBottom="24dp">
+        android:paddingVertical="24dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="Required Permissions &amp; Settings:"
+            android:layout_marginBottom="16dp"
+            android:text="Tap below to configure required permissions:"
             android:textColor="#334155"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <!-- Button 1: Autostart / Battery -->
+        <!-- Button 1: Autostart / Battery Settings -->
         <Button
             android:id="@+id/btnAutostart"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="16dp"
             android:backgroundTint="#0F172A"
-            android:text="1. Enable Autostart / Battery"
+            android:text="1. Open Autostart / Battery Settings"
             android:textColor="#FFFFFF"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold"
-            android:paddingVertical="12dp" />
+            android:paddingVertical="14dp" />
 
-        <!-- Button 2: Accessibility -->
+        <!-- Button 2: Accessibility Settings -->
         <Button
             android:id="@+id/btnAccessibility"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:backgroundTint="#0F172A"
-            android:text="2. Enable Accessibility Service"
+            android:text="2. Open Accessibility Settings"
             android:textColor="#FFFFFF"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold"
-            android:paddingVertical="12dp" />
+            android:paddingVertical="14dp" />
 
     </LinearLayout>
 
@@ -127,7 +86,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="24dp"
         android:text="RIDER Lift Wake • Native Android"
         android:textColor="#94A3B8"
         android:textSize="11sp" />

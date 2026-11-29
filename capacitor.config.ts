@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.rider.liftwake',
-  appName: 'RIDER Lift Wake',
+  appId: 'com.wakeup.app',
+  appName: 'Wake Up',
   webDir: 'dist',
   server: {
     androidScheme: 'https'
