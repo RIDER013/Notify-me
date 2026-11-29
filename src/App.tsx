@@ -8,13 +8,16 @@ import { Settings, BatteryCharging, Power } from 'lucide-react';
 
 export default function App() {
   const [isOn, setIsOn] = useState<boolean>(false);
+  const [statusMessage, setStatusMessage] = useState<string>('');
 
   const handleOpenAutostart = () => {
-    alert("Opening phone Battery / Autostart Settings...");
+    setStatusMessage("Opening phone Battery / Autostart Settings...");
+    setTimeout(() => setStatusMessage(''), 3000);
   };
 
   const handleOpenAccessibility = () => {
-    alert("Opening phone Accessibility Settings...");
+    setStatusMessage("Opening phone Accessibility Settings...");
+    setTimeout(() => setStatusMessage(''), 3000);
   };
 
   return (
@@ -72,6 +75,12 @@ export default function App() {
             <span>2. Enable Accessibility Service</span>
           </button>
         </div>
+
+        {statusMessage && (
+          <div className="w-full bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs p-3 rounded-xl text-center font-medium animate-fade-in">
+            {statusMessage}
+          </div>
+        )}
 
       </main>
 
