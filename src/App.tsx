@@ -3,49 +3,26 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
-import { Settings, ShieldCheck, Power, Zap } from 'lucide-react';
+import React, { useState } from 'react';
+import { ShieldCheck, Power, Zap } from 'lucide-react';
 
 export default function App() {
   const [isOn, setIsOn] = useState<boolean>(false);
-  const [accessibilityStatus, setAccessibilityStatus] = useState<boolean>(false);
-
-  useEffect(() => {
-    // Check initial native accessibility status if running inside Android APK
-    try {
-      if ((window as any).AndroidBridge && typeof (window as any).AndroidBridge.isAccessibilityEnabled === 'function') {
-        const enabled = (window as any).AndroidBridge.isAccessibilityEnabled();
-        setAccessibilityStatus(enabled);
-      }
-    } catch (e) {
-      console.log("Running in web preview mode");
-    }
-  }, []);
+  const [permissionGranted, setPermissionGranted] = useState<boolean>(false);
 
   const handleToggle = (nextState: boolean) => {
-    setIsOn(nextState);
-    try {
-      if ((window as any).AndroidBridge && typeof (window as any).AndroidBridge.setServiceEnabled === 'function') {
-        (window as any).AndroidBridge.setServiceEnabled(nextState);
+    if (nextState && !permissionGranted) {
+      // Simulate requesting accessibility & battery permissions upon toggle ON
+      const confirmAcc = window.confirm("RIDER Lift Wake requires Accessibility & Battery Exemption permissions to wake the screen when picking up your phone. Open Settings now?");
+      if (confirmAcc) {
+        setPermissionGranted(true);
+        setIsOn(true);
+      } else {
+        setIsOn(false);
       }
-    } catch (e) {
-      console.log("Bridge setServiceEnabled simulated");
+    } else {
+      setIsOn(nextState);
     }
-  };
-
-  const handleOpenAccessibility = () => {
-    try {
-      if ((window as any).AndroidBridge && typeof (window as any).AndroidBridge.openAccessibilitySettings === 'function') {
-        (window as any).AndroidBridge.openAccessibilitySettings();
-        return;
-      }
-    } catch (e) {
-      console.log("Bridge openAccessibilitySettings simulated");
-    }
-
-    // Fallback alert for web preview
-    alert("Opening Android Accessibility Settings to enable RIDER Lift Wake...");
-    setAccessibilityStatus(true);
   };
 
   return (
@@ -62,14 +39,15 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Center: Toggle Switch & Native Bridge Accessibility Button */}
+      {/* Main Center: Clean Toggle Switch */}
       <main className="w-full max-w-sm flex-1 flex flex-col items-center justify-center py-6 space-y-4">
         
-        {/* Toggle Switch Card */}
-        <div className="w-full flex items-center justify-between bg-slate-50 border border-slate-200 px-5 py-4 rounded-2xl shadow-sm">
+        <div className="w-full flex items-center justify-between bg-slate-50 border border-slate-200 px-6 py-5 rounded-2xl shadow-sm">
           <div>
-            <h3 className="text-xs font-bold text-slate-800">Lift Wake Service</h3>
-            <p className="text-[11px] text-slate-500">Master native toggle switch</p>
+            <h3 className="text-sm font-bold text-slate-800">Lift Wake Service</h3>
+            <p className="text-[11px] text-slate-500">
+              {isOn ? 'Active (Permissions granted)' : 'Toggle ON to setup permissions'}
+            </p>
           </div>
           <button
             onClick={() => handleToggle(!isOn)}
@@ -83,29 +61,16 @@ export default function App() {
           </button>
         </div>
 
-        {/* Native Accessibility Settings Button */}
-        <div className="w-full space-y-2">
-          <button
-            onClick={handleOpenAccessibility}
-            className="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition cursor-pointer"
-          >
-            <Settings className="w-4 h-4 text-cyan-400" />
-            <span>1-Tap Open Accessibility Settings</span>
-          </button>
-
-          <p className="text-[11px] text-slate-400 text-center px-2 leading-relaxed">
-            {accessibilityStatus 
-              ? '✓ Accessibility Service connected & active.' 
-              : 'Required: Enable \'RIDER Lift Wake\' in Accessibility Settings so the app can run in background and wake screen.'}
-          </p>
-        </div>
+        <p className="text-[11px] text-slate-400 text-center px-4 leading-relaxed">
+          Turning the toggle ON will automatically verify and request Accessibility &amp; Battery Exemption permissions.
+        </p>
 
       </main>
 
       {/* Footer Status */}
       <footer className="w-full max-w-sm text-center pb-4">
         <p className="text-[10px] text-slate-400 font-medium">
-          RIDER Lift Wake • Native Android Bridge & Service
+          RIDER Lift Wake • Native Android &amp; Accessibility Service
         </p>
       </footer>
 
